@@ -207,7 +207,7 @@ src/
 public/
   robots.txt
   favicon.svg
-  .assetsignore       # Required by Astro 5 build
+  .assetsignore       # Required by Astro 7 build
 astro.config.mjs      # Astro config (site URL, integrations)
 wrangler.jsonc        # Cloudflare Workers config (worker name, assets dir)
 ```

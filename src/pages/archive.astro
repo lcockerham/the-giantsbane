@@ -24,44 +24,40 @@ const years = Object.keys(byYear)
 <BaseLayout title="Archive">
   <div class="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-12">
     <div>
-      <p
-        class="font-cinzel text-xs tracking-widest uppercase text-crimson mb-6"
-      >
+      <p class="font-cinzel text-xs tracking-widest uppercase text-crimson mb-6">
         Archive
       </p>
 
-      {
-        years.map((year) => (
-          <section class="mb-10">
-            <h2 class="font-cinzel text-sm tracking-widest uppercase text-dim border-b border-pit-700 pb-2 mb-4">
-              {year}
-            </h2>
-            <ul class="space-y-3">
-              {byYear[year].map((post) => {
-                const slug = postSlug(post);
-                const date = post.data.date.toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  timeZone: 'UTC',
-                });
-                return (
-                  <li class="flex gap-4 items-baseline">
-                    <span class="font-cinzel text-xs text-pit-500 w-14 shrink-0 tracking-wide">
-                      {date}
-                    </span>
-                    <a
-                      href={`/posts/${slug}`}
-                      class="font-lora text-dim hover:text-ink transition-colors text-sm leading-snug"
-                    >
-                      {post.data.title}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))
-      }
+      {years.map((year) => (
+        <section class="mb-10">
+          <h2 class="font-cinzel text-sm tracking-widest uppercase text-dim border-b border-pit-700 pb-2 mb-4">
+            {year}
+          </h2>
+          <ul class="space-y-3">
+            {byYear[year].map((post) => {
+              const slug = postSlug(post);
+              const date = post.data.date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                timeZone: 'UTC',
+              });
+              return (
+                <li class="flex gap-4 items-baseline">
+                  <span class="font-cinzel text-xs text-pit-500 w-14 shrink-0 tracking-wide">
+                    {date}
+                  </span>
+                  <a
+                    href={`/posts/${slug}`}
+                    class="font-lora text-dim hover:text-ink transition-colors text-sm leading-snug"
+                  >
+                    {post.data.title}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
     <Sidebar />
   </div>

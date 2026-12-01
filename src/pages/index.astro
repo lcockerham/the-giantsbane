@@ -14,9 +14,7 @@ const posts = allPosts.sort(
   <div class="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-12">
     <div>
       <div class="mb-6 pb-4 border-b border-pit-700">
-        <p
-          class="font-cinzel text-xs tracking-widest uppercase text-crimson mb-1"
-        >
+        <p class="font-cinzel text-xs tracking-widest uppercase text-crimson mb-1">
           Latest Posts
         </p>
         <p class="text-dim text-sm font-lora italic">
@@ -24,7 +22,9 @@ const posts = allPosts.sort(
         </p>
       </div>
       <div>
-        {posts.map((post) => <PostCard post={post} />)}
+        {posts.map((post) => (
+          <PostCard post={post} />
+        ))}
       </div>
     </div>
     <Sidebar />
