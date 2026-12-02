@@ -36,6 +36,8 @@ his DM's Guild titles.
 
 ## Local development
 
+You need Node 22.23.4 or later on the 22 line, 24.16 or later on 24, or 26.3 or later. That's the `engines` range in `package.json`, set by Astro 7 and eslint-plugin-astro 3. Node 23 and 25 aren't supported. CI uses the latest Node 22.
+
 ```bash
 npm install
 npm run dev
