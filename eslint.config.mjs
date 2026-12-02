@@ -8,7 +8,7 @@ export default tseslint.config(
     ignores: ['dist/', '.astro/', 'node_modules/'],
   },
   tseslint.configs.recommended,
-  eslintPluginAstro.configs['flat/recommended'],
+  eslintPluginAstro.configs.recommended,
   {
     files: ['scripts/**/*.mjs'],
     languageOptions: {

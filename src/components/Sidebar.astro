@@ -17,9 +17,7 @@ const topTags = Object.entries(tagCounts)
 
 <aside class="space-y-8">
   <div>
-    <h3
-      class="font-cinzel text-xs tracking-widest uppercase text-crimson border-b border-pit-600 pb-2 mb-4"
-    >
+    <h3 class="font-cinzel text-xs tracking-widest uppercase text-crimson border-b border-pit-600 pb-2 mb-4">
       Subscribe
     </h3>
     <p class="text-dim text-sm leading-relaxed font-lora mb-3">
@@ -49,9 +47,7 @@ const topTags = Object.entries(tagCounts)
   </div>
 
   <div>
-    <h3
-      class="font-cinzel text-xs tracking-widest uppercase text-crimson border-b border-pit-600 pb-2 mb-4"
-    >
+    <h3 class="font-cinzel text-xs tracking-widest uppercase text-crimson border-b border-pit-600 pb-2 mb-4">
       About
     </h3>
     <p class="text-dim text-sm leading-relaxed font-lora">
@@ -60,29 +56,23 @@ const topTags = Object.entries(tagCounts)
   </div>
 
   <div>
-    <h3
-      class="font-cinzel text-xs tracking-widest uppercase text-crimson border-b border-pit-600 pb-2 mb-4"
-    >
+    <h3 class="font-cinzel text-xs tracking-widest uppercase text-crimson border-b border-pit-600 pb-2 mb-4">
       Tags
     </h3>
     <div class="flex flex-wrap gap-2">
-      {
-        topTags.map(([tag, count]) => (
-          <a
-            href={`/tags/${tag.toLowerCase()}`}
-            class="font-cinzel text-xs tracking-wide bg-pit-800 border border-pit-600 px-2 py-1 text-dim hover:text-crimson hover:border-crimson-dark transition-colors"
-          >
-            {tag} <span class="text-pit-500">{count}</span>
-          </a>
-        ))
-      }
+      {topTags.map(([tag, count]) => (
+        <a
+          href={`/tags/${tag.toLowerCase()}`}
+          class="font-cinzel text-xs tracking-wide bg-pit-800 border border-pit-600 px-2 py-1 text-dim hover:text-crimson hover:border-crimson-dark transition-colors"
+        >
+          {tag} <span class="text-pit-500">{count}</span>
+        </a>
+      ))}
     </div>
   </div>
 
   <div>
-    <h3
-      class="font-cinzel text-xs tracking-widest uppercase text-crimson border-b border-pit-600 pb-2 mb-4"
-    >
+    <h3 class="font-cinzel text-xs tracking-widest uppercase text-crimson border-b border-pit-600 pb-2 mb-4">
       DM's Guild
     </h3>
     <ul class="space-y-2 text-sm font-lora">
@@ -92,8 +82,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Icespire Peak Guide <span class="text-[#e2e8f0]">★ Platinum</span></a
         >
+          Icespire Peak Guide <span class="text-[#e2e8f0]">★ Platinum</span>
+        </a>
       </li>
       <li>
         <a
@@ -101,9 +92,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Fortune's Wheel Pt. 1 <span class="text-[#c8a84b]">★ Electrum</span
-          ></a
         >
+          Fortune's Wheel Pt. 1 <span class="text-[#c8a84b]">★ Electrum</span>
+        </a>
       </li>
       <li>
         <a
@@ -111,8 +102,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Fortune's Wheel Pt. 2 <span class="text-[#9ba8b8]">★ Silver</span></a
         >
+          Fortune's Wheel Pt. 2 <span class="text-[#9ba8b8]">★ Silver</span>
+        </a>
       </li>
       <li>
         <a
@@ -120,8 +112,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Fortune's Wheel Pt. 3 <span class="text-[#b87333]">★ Copper</span></a
         >
+          Fortune's Wheel Pt. 3 <span class="text-[#b87333]">★ Copper</span>
+        </a>
       </li>
       <li>
         <a
@@ -129,9 +122,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Mystery at Dreary's Well <span class="text-[#9ba8b8]">★ Silver</span
-          ></a
         >
+          Mystery at Dreary's Well <span class="text-[#9ba8b8]">★ Silver</span>
+        </a>
       </li>
       <li>
         <a
@@ -139,8 +132,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Ghosts of Saltmarsh <span class="text-[#b87333]">★ Copper</span></a
         >
+          Ghosts of Saltmarsh <span class="text-[#b87333]">★ Copper</span>
+        </a>
       </li>
       <li>
         <a
@@ -148,10 +142,10 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Return to White Plume Mtn. <span class="text-[#b87333]"
-            >★ Copper</span
-          ></a
         >
+          Return to White Plume Mtn.{' '}
+          <span class="text-[#b87333]">★ Copper</span>
+        </a>
       </li>
       <li>
         <a
@@ -159,8 +153,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Extradimensional Spaces</a
         >
+          Extradimensional Spaces
+        </a>
       </li>
       <li>
         <a
@@ -168,8 +163,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Betrayal in the Hartsvale</a
         >
+          Betrayal in the Hartsvale
+        </a>
       </li>
       <li>
         <a
@@ -177,8 +173,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >The Town of ManyAxes</a
         >
+          The Town of ManyAxes
+        </a>
       </li>
       <li>
         <a
@@ -186,8 +183,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Light of Xaryxis Guide</a
         >
+          Light of Xaryxis Guide
+        </a>
       </li>
       <li>
         <a
@@ -195,8 +193,9 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Misplaced Spirit 5e Conversion</a
         >
+          Misplaced Spirit 5e Conversion
+        </a>
       </li>
       <li>
         <a
@@ -204,16 +203,15 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Dark Redemption <span class="text-[#b87333]">★ Copper</span></a
         >
+          Dark Redemption <span class="text-[#b87333]">★ Copper</span>
+        </a>
       </li>
     </ul>
   </div>
 
   <div>
-    <h3
-      class="font-cinzel text-xs tracking-widest uppercase text-crimson border-b border-pit-600 pb-2 mb-4"
-    >
+    <h3 class="font-cinzel text-xs tracking-widest uppercase text-crimson border-b border-pit-600 pb-2 mb-4">
       Recommended
     </h3>
     <ul class="space-y-2 text-sm font-lora">
@@ -222,16 +220,20 @@ const topTags = Object.entries(tagCounts)
           href="https://dmdavid.com"
           target="_blank"
           rel="noopener"
-          class="text-dim hover:text-ink transition-colors">DMDavid</a
+          class="text-dim hover:text-ink transition-colors"
         >
+          DMDavid
+        </a>
       </li>
       <li>
         <a
           href="https://slyflourish.com"
           target="_blank"
           rel="noopener"
-          class="text-dim hover:text-ink transition-colors">Sly Flourish</a
+          class="text-dim hover:text-ink transition-colors"
         >
+          Sly Flourish
+        </a>
       </li>
       <li>
         <a
@@ -239,16 +241,19 @@ const topTags = Object.entries(tagCounts)
           target="_blank"
           rel="noopener"
           class="text-dim hover:text-ink transition-colors"
-          >Mastering Dungeons</a
         >
+          Mastering Dungeons
+        </a>
       </li>
       <li>
         <a
           href="https://alphastream.org"
           target="_blank"
           rel="noopener"
-          class="text-dim hover:text-ink transition-colors">Alphastream</a
+          class="text-dim hover:text-ink transition-colors"
         >
+          Alphastream
+        </a>
       </li>
     </ul>
   </div>
