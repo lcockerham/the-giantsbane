@@ -29,7 +29,7 @@ his DM's Guild titles.
 | Styling | Tailwind CSS v4 |
 | Hosting | Cloudflare Workers + static assets (free tier) |
 | Email subscriptions | Buttondown |
-| RSS | `@astrojs/rss` |
+| RSS | `@astrojs/rss`, with full text on the newest posts |
 | Sitemap | `@astrojs/sitemap` |
 
 ---
@@ -50,6 +50,7 @@ Other commands:
 ```bash
 npm run build     # production build → dist/
 npm run preview   # preview the production build locally
+npm run check:feed # check the built feed (run the build first)
 ```
 
 ---
@@ -76,7 +77,11 @@ Post body in Markdown...
 
 - `draft: true` hides a post from the index, archive, RSS, and sitemap — useful for work in progress.
 - Tags are free-form strings. They get their own browseable pages at `/tags/[tag]`.
-- `description` is optional but recommended — it feeds the RSS item and the post card excerpt.
+- `description` is optional but recommended — it feeds the RSS item's summary and the post card excerpt.
+
+### What the RSS feed carries
+
+`/rss.xml` lists every non-draft post with its title, link, date and `description`. The 20 newest (`FULL_TEXT_ITEMS` in `src/lib/feed.ts`) also carry the whole post twice: as HTML in `content:encoded`, and as its Markdown source in `source:markdown`, from the [source namespace](https://source.scripting.com/). Image and link URLs are made absolute in both, and both end with a line pointing to the email list and the DM's Guild titles. That line is in the feed only, not on the site.
 
 ---
 
@@ -205,6 +210,7 @@ src/
     Sidebar.astro     # Right sidebar (subscribe, tags, links)
     PostCard.astro    # Post summary card used on index/archive
   lib/
+    feed.ts           # Full-text helpers for the RSS feed
     series.ts         # Utilities for grouping related posts
 public/
   robots.txt
