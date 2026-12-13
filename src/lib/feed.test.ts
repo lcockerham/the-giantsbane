@@ -58,6 +58,33 @@ describe('absolutizeMarkdown', () => {
     );
   });
 
+  it.each([
+    // The parser decodes these, so node.url isn't what the source says.
+    ['[a](/s?a=1&amp;b=2)', '[a](https://thegiantsbane.com/s?a=1\\&b=2)'],
+    ['[a](/s?a=1&b=2)', '[a](https://thegiantsbane.com/s?a=1&b=2)'],
+    ['[a](/s?q=&amp;copy;)', '[a](https://thegiantsbane.com/s?q=\\&copy;)'],
+    ['[a](/b\\)c "t")', '[a](https://thegiantsbane.com/b\\)c "t")'],
+    ['[a](/b&rpar;c)', '[a](https://thegiantsbane.com/b\\)c)'],
+    ['[a](/b\\_c)', '[a](https://thegiantsbane.com/b_c)'],
+    ['[a](/b_(c))', '[a](https://thegiantsbane.com/b_(c))'],
+    [
+      "[a](</b c> 'see ](/d)')",
+      "[a](<https://thegiantsbane.com/b%20c> 'see ](/d)')",
+    ],
+    ['![a [b](/d)](/d)', '![a [b](/d)](https://thegiantsbane.com/d)'],
+    ['> [a](\n> /b&amp;c)', '> [a](\n> https://thegiantsbane.com/b\\&c)'],
+    [
+      '[a][r]\n\n[r]: /b&amp;c "t"',
+      '[a][r]\n\n[r]: https://thegiantsbane.com/b\\&c "t"',
+    ],
+    [
+      '| a |\n|---|\n| [b](/c\\|d&amp;e) |',
+      '| a |\n|---|\n| [b](https://thegiantsbane.com/c\\|d\\&e) |',
+    ],
+  ])('resolves the URL in %j as the parser reads it', async (source, want) => {
+    expect(await absolutizeMarkdown(source, BASE, resolveImage)).toBe(want);
+  });
+
   it('leaves URLs in code, and absolute URLs, as written', async () => {
     const markdown =
       '`[a](/a)` [x](https://x.com) <https://y.com>\n\n```md\n![b](../../assets/b.png)\n```\n';

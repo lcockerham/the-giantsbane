@@ -14,6 +14,7 @@ import {
   CLOSING_HTML,
   CLOSING_MARKDOWN,
   FULL_TEXT_ITEMS,
+  rewriteMarkdownUrls,
 } from '../src/lib/feed.ts';
 
 const DIST_DIR = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -25,8 +26,6 @@ const SOURCE_NS = 'https://source.scripting.com/';
 
 const FRONTMATTER_RE = /^---\n[\s\S]*?\n---\n/;
 const HTML_URL_RE = /<[^>]*?\s(?:src|href|srcset|poster)=["']([^"']*)["']/gi;
-// The only part of the Markdown the feed may change: where links point.
-const MD_URL_RE = /(\]\(\s*|\]:\s*|(?:src|href)=["'])<?[^\s)"'>]*/g;
 const ILLEGAL_XML_RE = /[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]/;
 
 let errors = 0;
@@ -48,7 +47,26 @@ function markdownUrls(node) {
 }
 
 function htmlUrls(html) {
-  return [...html.matchAll(HTML_URL_RE)].map((match) => match[1]);
+  return [...html.matchAll(HTML_URL_RE)].map((match) =>
+    match[1].replaceAll('&amp;', '&'),
+  );
+}
+
+// The feed may change only where relative links point, so blank those, and the
+// site URLs they become, before comparing the feed's Markdown to its source.
+function withoutSiteUrls(markdown) {
+  const isSiteUrl = (url) =>
+    !URL.canParse(url) || new URL(url).host === SITE_HOST;
+  return rewriteMarkdownUrls(
+    markdown,
+    async (url) => (isSiteUrl(url) ? '' : undefined),
+    (html) =>
+      html.replace(
+        /(\s(?:src|href)=)(["'])(.*?)\2/gi,
+        (attr, name, quote, url) =>
+          isSiteUrl(url) ? `${name}${quote}${quote}` : attr,
+      ),
+  );
 }
 
 function checkUrls(urls, where) {
@@ -138,15 +156,15 @@ for (const [index, item] of items.entries()) {
   );
   check(!page.includes(CLOSING_HTML), slug, 'closing line is on the site');
 
-  const source = readFileSync(sources.get(slug), 'utf8')
-    .replaceAll('\r\n', '\n')
-    .replace(FRONTMATTER_RE, '')
-    .trim()
-    .replace(MD_URL_RE, '$1');
-  const body = markdown
-    .slice(0, -CLOSING_MARKDOWN.length)
-    .trim()
-    .replace(MD_URL_RE, '$1');
+  const source = await withoutSiteUrls(
+    readFileSync(sources.get(slug), 'utf8')
+      .replaceAll('\r\n', '\n')
+      .replace(FRONTMATTER_RE, '')
+      .trim(),
+  );
+  const body = await withoutSiteUrls(
+    markdown.slice(0, -CLOSING_MARKDOWN.length).trim(),
+  );
   const dropped = source.slice(0, source.length - body.length);
   check(
     source.endsWith(body) &&

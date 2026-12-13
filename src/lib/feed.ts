@@ -29,17 +29,74 @@ export function absolutizeHtml(html: string, base: URL): string {
   );
 }
 
+// Where a link's URL sits in its Markdown source: `<...>` or bare, then for an
+// inline link an optional title and the closing `)`. A line break inside a
+// blockquote is followed by `>`.
+const SPACE = String.raw`(?:[ \t\r]|\n[ \t>]*)`;
+const DESTINATION = String.raw`(?<url><(?:\\.|[^\\<>\n])*>|(?:\\.|[^\\\s])*?)`;
+const TITLE = String.raw`(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\))`;
+const INLINE_RE = new RegExp(
+  String.raw`\]\(${SPACE}*${DESTINATION}(?:${SPACE}+${TITLE})?${SPACE}*\)$`,
+  'dsy',
+);
+const DEFINITION_RE = new RegExp(
+  String.raw`\]:${SPACE}*${DESTINATION}(?=\s|$)`,
+  'dsy',
+);
+
+/** The URL the parser reads from `destination`, with its escapes decoded. */
+function decodeDestination(destination: string): string | undefined {
+  const [paragraph] = markdownToMdast(`[x](${destination})`).children;
+  if (paragraph?.type !== 'paragraph' || paragraph.children.length !== 1) {
+    return undefined;
+  }
+  const [link] = paragraph.children;
+  return link.type === 'link' ? link.url : undefined;
+}
+
 /**
- * Resolves every link and image URL in `markdown` against the post's own URL,
- * leaving the rest of the source as written. `resolveImage` maps an image path
- * to the URL Astro built for it, or returns undefined if it isn't an asset.
+ * Finds the URL of a link, image or definition in its source. The parser gives
+ * only the decoded URL, so each place one could be is decoded and compared.
+ */
+function findDestination(
+  source: string,
+  from: number,
+  node: { type: string; url: string },
+): { start: number; end: number } | undefined {
+  const re = node.type === 'definition' ? DEFINITION_RE : INLINE_RE;
+  for (
+    let at = source.indexOf(']', from);
+    at !== -1;
+    at = source.indexOf(']', at + 1)
+  ) {
+    re.lastIndex = at;
+    const match = re.exec(source);
+    const destination = match?.groups?.url;
+    if (destination === undefined) continue;
+    if (decodeDestination(destination) !== node.url) continue;
+    const [start, end] = match!.indices!.groups!.url;
+    // Keep any angle brackets.
+    return destination.startsWith('<')
+      ? { start: start + 1, end: end - 1 }
+      : { start, end };
+  }
+  return undefined;
+}
+
+/**
+ * Replaces link, image and definition URLs in `markdown`, leaving the rest of
+ * the source as written. `rewriteUrl` gets the decoded URL and returns the new
+ * one, or undefined to keep it. `rewriteHtml` gets each piece of raw HTML.
  *
  * It works from the parsed tree, so a URL shown in a code block isn't touched.
  */
-export async function absolutizeMarkdown(
+export async function rewriteMarkdownUrls(
   markdown: string,
-  base: URL,
-  resolveImage: (path: string) => Promise<string | undefined>,
+  rewriteUrl: (
+    url: string,
+    type: 'link' | 'image' | 'definition',
+  ) => Promise<string | undefined>,
+  rewriteHtml: (html: string) => string,
 ): Promise<string> {
   const edits: { start: number; end: number; text: string }[] = [];
 
@@ -48,30 +105,31 @@ export async function absolutizeMarkdown(
     const end = node.position?.end.offset;
 
     if (start !== undefined && end !== undefined) {
+      const source = markdown.slice(start, end);
       if (node.type === 'html') {
-        const text = absolutizeHtml(markdown.slice(start, end), base);
-        edits.push({ start, end, text });
+        edits.push({ start, end, text: rewriteHtml(source) });
       } else if (
-        (node.type === 'link' ||
-          node.type === 'image' ||
-          node.type === 'definition') &&
-        !URL.canParse(node.url)
+        node.type === 'link' ||
+        node.type === 'image' ||
+        node.type === 'definition'
       ) {
+        const url = await rewriteUrl(node.url, node.type);
         // The URL follows the link's text, which can hold an image of its own.
         const textEnd =
           node.type === 'link'
             ? (node.children.at(-1)?.position?.end.offset ?? start)
             : start;
-        const opener = node.type === 'definition' ? ']:' : '](';
-        const openerAt = markdown.indexOf(opener, textEnd);
-        const urlStart = markdown.indexOf(node.url, openerAt + opener.length);
-        if (openerAt !== -1 && urlStart !== -1 && urlStart < end) {
-          const asset =
-            node.type === 'link' ? undefined : await resolveImage(node.url);
+        const found =
+          url === undefined
+            ? undefined
+            : findDestination(source, textEnd - start, node);
+        if (url !== undefined && found) {
+          const written = source.slice(found.start, found.end);
           edits.push({
-            start: urlStart,
-            end: urlStart + node.url.length,
-            text: absoluteUrl(asset ?? node.url, base),
+            start: start + found.start,
+            end: start + found.end,
+            // A URL that needed escapes before still needs them.
+            text: written === node.url ? url : url.replace(/[\\()&|]/g, '\\$&'),
           });
         }
       }
@@ -92,6 +150,27 @@ export async function absolutizeMarkdown(
         text.slice(0, edit.start) + edit.text + text.slice(edit.end),
       markdown,
     );
+}
+
+/**
+ * Resolves every link and image URL in `markdown` against the post's own URL.
+ * `resolveImage` maps an image path to the URL Astro built for it, or returns
+ * undefined if it isn't an asset.
+ */
+export async function absolutizeMarkdown(
+  markdown: string,
+  base: URL,
+  resolveImage: (path: string) => Promise<string | undefined>,
+): Promise<string> {
+  return rewriteMarkdownUrls(
+    markdown,
+    async (url, type) => {
+      if (URL.canParse(url)) return undefined;
+      const asset = type === 'link' ? undefined : await resolveImage(url);
+      return absoluteUrl(asset ?? url, base);
+    },
+    (html) => absolutizeHtml(html, base),
+  );
 }
 
 /** Drops a first line that only repeats the post's title. */
