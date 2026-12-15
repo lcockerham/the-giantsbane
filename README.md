@@ -145,8 +145,10 @@ Suggested prompts to get started:
 "The site uses a dark pit/crimson theme. Change the accent color from crimson to gold"
 
 # Import posts from Blogger:
-"There's a scripts/import-blogger.mjs file — help me run it against my Blogger export XML"
+"Change the feed URL in scripts/import-blogger.mjs to my own blog, https://myblog.blogspot.com, then help me run it"
 ```
+
+`scripts/import-blogger.mjs` is a deprecated one-time migration tool, not part of the site's infrastructure. It's kept only for forks that want to bring over their own Blogger posts. It needs `npm install turndown` first, and it reads a blog's public JSON feed over the network, not an export file. The feed URL (`FEED_BASE`) points to this blog's old Blogger address, so change it to your own blog before you run it.
 
 Claude Code can also write new posts if you give it an outline, help you add new sidebar sections, and handle Cloudflare Workers deployment troubleshooting.
 
